@@ -18,11 +18,10 @@ text_input = st.text_area(
 if st.button("Generate Voice"):
     if not text_input.strip():
         st.warning("Please enter some text first.")
-
     else:
         try:
             api_key = st.secrets["CAMB_API_KEY"]
-            voice_id = int(st.secrets["CAMB_VOICE_ID"])
+            voice_id = st.secrets["CAMB_VOICE_ID"]
 
             payload = {
                 "text": text_input,
@@ -52,10 +51,8 @@ if st.button("Generate Voice"):
             st.audio(audio, format="audio/wav")
 
         except urllib.error.HTTPError as error:
-            st.error(
-                f"CAMB.AI returned an error ({error.code}). "
-                "Please check your voice settings and API access."
-            )
+            details = error.read().decode("utf-8", errors="replace")
+            st.error(f"CAMB.AI error ({error.code}): {details}")
 
         except Exception as error:
             st.error(f"Something went wrong: {error}")
